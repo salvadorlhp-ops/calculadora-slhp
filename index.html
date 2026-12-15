@@ -1,0 +1,264 @@
+HTML
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Drywall Pro USA</title>
+<style>
+:root{--bg:#101827;--panel:#1c293b;--input:#101b2b;--accent:#e6a23c;--text:#f4f6fa;--muted:#aab6c7;--line:#34445b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;padding-bottom:35px}
+header{padding:22px 16px;background:#172438;border-bottom:2px solid var(--accent)}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0;color:var(--muted);font-size:13px}
+nav{display:flex;gap:7px;padding:12px;position:sticky;top:0;background:var(--bg);z-index:5}
+nav button{flex:1;padding:12px 5px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:white;font-weight:bold}
+nav button.active{background:var(--accent);color:#172033;border-color:var(--accent)}
+main{padding:0 12px;max-width:850px;margin:auto}
+section{display:none}
+section.active{display:block}
+.card{background:var(--panel);padding:15px;border-radius:12px;margin:12px 0;border:1px solid var(--line)}
+h2{font-size:18px;margin:0 0 14px}
+h3{font-size:15px;margin:16px 0 8px;color:var(--accent)}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}
+input,select{width:100%;padding:12px;background:var(--input);border:1px solid var(--line);border-radius:8px;color:white;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button.action{background:var(--accent);color:#172033;border:0;border-radius:9px;padding:13px;font-size:15px;font-weight:bold;width:100%;margin-top:12px}
+button.secondary{background:#34445b;color:white}
+button.danger{background:#8b3434;color:white}
+.result{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.metric{background:var(--input);padding:12px;border-radius:9px}
+.metric small{color:var(--muted);display:block}
+.metric strong{font-size:20px;display:block;margin-top:5px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line)}
+td:last-child,th:last-child{text-align:right}
+.total{font-size:20px;color:var(--accent);font-weight:bold}
+.muted{color:var(--muted);font-size:12px;line-height:1.5}
+.wall{padding:12px 0;border-bottom:1px solid var(--line)}
+.wall:last-child{border:0}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.row button{width:auto;margin:0;padding:8px 12px}
+.notice{background:#493b20;padding:11px;border-radius:8px;color:#ffe2a6;font-size:12px;line-height:1.5}
+@media print{
+ body{background:white;color:black}
+ header,nav,.no-print{display:none!important}
+ section{display:none!important}
+ #budget{display:block!important}
+ .card{background:white;color:black;border:1px solid #aaa;break-inside:avoid}
+ .metric{background:#eee;color:black}
+ td,th{border-color:#aaa}
+ .muted,label{color:#444}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>DRYWALL PRO USA</h1>
+<p>Calculadora de materiales, mano de obra y presupuestos</p>
+</header>
+
+<nav class="no-print">
+<button class="active" onclick="showTab('calculator',this)">Calcular</button>
+<button onclick="showTab('budget',this)">Presupuesto</button>
+<button onclick="showTab('prices',this)">Precios</button>
+</nav>
+
+<main>
+<section id="calculator" class="active">
+<div class="card">
+<h2>Datos del muro</h2>
+<div class="grid">
+<div><label>Longitud del muro (ft)</label><input id="length" type="number" min="0" step=".1" value="12"></div>
+<div><label>Altura del muro (ft)</label><input id="height" type="number" min="0" step=".1" value="8"></div>
+<div><label>Puertas y ventanas (ft²)</label><input id="openings" type="number" min="0" value="0"></div>
+<div><label>Caras a emplacar</label><select id="faces"><option value="1">1 cara</option><option value="2" selected>2 caras</option></select></div>
+<div><label>Separación de parales</label><select id="spacing"><option value="16">16 pulgadas</option><option value="24">24 pulgadas</option></select></div>
+<div><label>Tamaño de plancha</label><select id="sheet"><option value="32">4 x 8 ft</option><option value="40">4 x 10 ft</option><option value="48">4 x 12 ft</option></select></div>
+<div><label>Desperdicio</label><select id="waste"><option value="5">5%</option><option value="10" selected>10%</option><option value="15">15%</option></select></div>
+<div><label>Altura del paral (ft)</label><select id="studLength"><option value="8">8 ft</option><option value="10">10 ft</option><option value="12">12 ft</option></select></div>
+</div>
+<button class="action" onclick="calculate()">CALCULAR MURO</button>
+</div>
+
+<div class="card" id="results" style="display:none">
+<h2>Resultado del muro</h2>
+<div class="result">
+<div class="metric"><small>Área total</small><strong id="areaResult">0</strong><small>ft²</small></div>
+<div class="metric"><small>Planchas</small><strong id="sheetsResult">0</strong></div>
+<div class="metric"><small>Parales</small><strong id="studsResult">0</strong></div>
+<div class="metric"><small>Canales</small><strong id="tracksResult">0</strong></div>
+</div>
+<h3>Materiales estimados</h3>
+<div id="materialResult"></div>
+<button class="action" onclick="addWall()">AGREGAR AL PRESUPUESTO</button>
+<p class="muted">Estimación preliminar. Las esquinas, uniones, aberturas, refuerzos y distribución real pueden cambiar las cantidades.</p>
+</div>
+</section>
+
+<section id="budget">
+<div class="card">
+<h2>Presupuesto de la obra</h2>
+<div id="wallList"><p class="muted">Todavía no has agregado muros.</p></div>
+<div class="no-print">
+<button class="action secondary" onclick="window.print()">IMPRIMIR / GUARDAR PDF</button>
+<button class="action secondary" onclick="shareBudget()">COMPARTIR PRESUPUESTO</button>
+<button class="action danger" onclick="clearBudget()">BORRAR PRESUPUESTO</button>
+</div>
+</div>
+<div class="card">
+<h2>Resumen económico</h2>
+<div id="budgetSummary"><p class="muted">Agrega un muro para ver los costos.</p></div>
+</div>
+</section>
+
+<section id="prices">
+<div class="card">
+<h2>Configuración de precios (USD)</h2>
+<p class="muted">Puedes cambiar estos valores según los precios de tu proveedor y el costo real de tu trabajo.</p>
+<h3>Materiales</h3>
+<div class="grid">
+<div><label>Plancha 4x8 ($)</label><input id="p32" type="number" step=".01"></div>
+<div><label>Plancha 4x10 ($)</label><input id="p40" type="number" step=".01"></div>
+<div><label>Plancha 4x12 ($)</label><input id="p48" type="number" step=".01"></div>
+<div><label>Paral metálico 8 ft ($)</label><input id="pStud" type="number" step=".01"></div>
+<div><label>Canal metálico 10 ft ($)</label><input id="pTrack" type="number" step=".01"></div>
+<div><label>Tornillos drywall (caja) ($)</label><input id="pScrews" type="number" step=".01"></div>
+<div><label>Cinta (rollo) ($)</label><input id="pTape" type="number" step=".01"></div>
+<div><label>Masilla (cubeta) ($)</label><input id="pMud" type="number" step=".01"></div>
+</div>
+<h3>Mano de obra y negocio</h3>
+<div class="grid">
+<div><label>Mano de obra por ft² ($)</label><input id="pLabor" type="number" step=".01"></div>
+<div><label>Consumibles (% materiales)</label><input id="pConsumables" type="number" step=".1"></div>
+<div><label>Ganancia / margen (%)</label><input id="pMarkup" type="number" step=".1"></div>
+</div>
+<button class="action" onclick="savePrices()">GUARDAR PRECIOS</button>
+<button class="action secondary" onclick="resetPrices()">RESTAURAR VALORES INICIALES</button>
+<p class="muted">Los valores iniciales son ejemplos editables, no cotizaciones verificadas ni precios en vivo.</p>
+</div>
+</section>
+</main>
+
+<script>
+const defaults={
+p32:16.50,p40:22,p48:27.50,pStud:7.25,pTrack:6.25,
+pScrews:34,pTape:4.50,pMud:19.50,
+pLabor:1.65,pConsumables:8,pMarkup:20
+};
+let prices={...defaults};
+let budget=JSON.parse(localStorage.getItem('drywallBudget')||'[]');
+let lastCalculation=null;
+
+function showTab(id,btn){
+ document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+ if(id==='budget')renderBudget();
+}
+function money(n){return '$'+Number(n||0).toFixed(2)}
+function val(id){return Number(document.getElementById(id).value)||0}
+function calculate(){
+ const length=val('length'),height=val('height'),openings=val('openings');
+ if(length<=0||height<=0){alert('Escribe la longitud y altura del muro.');return}
+ const faces=val('faces'),spacing=val('spacing'),sheet=val('sheet');
+ const waste=val('waste')/100,studLength=val('studLength');
+ const gross=length*height;
+ const net=Math.max(0,gross-openings);
+ const boardArea=net*faces;
+ const sheets=Math.ceil(boardArea*(1+waste)/sheet);
+ const studs=Math.ceil(length*12/spacing)+1;
+ const tracks=Math.ceil((length*2)/10);
+ const screwBoxes=Math.ceil(boardArea/1000);
+ const tapeRolls=Math.max(1,Math.ceil(boardArea/500));
+ const mudPails=Math.max(1,Math.ceil(boardArea/450));
+ const studsNeeded=studs*Math.ceil(height/studLength);
+ const data={length,height,openings,faces,area:net,boardArea,sheets,studs:studsNeeded,tracks,screwBoxes,tapeRolls,mudPails,sheet};
+ lastCalculation=data;
+ document.getElementById('results').style.display='block';
+ document.getElementById('areaResult').textContent=net.toFixed(1);
+ document.getElementById('sheetsResult').textContent=sheets;
+ document.getElementById('studsResult').textContent=studsNeeded;
+ document.getElementById('tracksResult').textContent=tracks;
+ document.getElementById('materialResult').innerHTML=`
+ <table><tr><td>Planchas</td><td>${sheets}</td></tr>
+ <tr><td>Parales (${studLength} ft)</td><td>${studsNeeded}</td></tr>
+ <tr><td>Canales (10 ft)</td><td>${tracks}</td></tr>
+ <tr><td>Cajas de tornillos (estimado)</td><td>${screwBoxes}</td></tr>
+ <tr><td>Rollos de cinta</td><td>${tapeRolls}</td></tr>
+ <tr><td>Cubetas de masilla</td><td>${mudPails}</td></tr></table>`;
+}
+function getCosts(d){
+ const sheetPrice=prices['p'+d.sheet];
+ const material=d.sheets*sheetPrice+d.studs*prices.pStud+d.tracks*prices.pTrack+
+ d.screwBoxes*prices.pScrews+d.tapeRolls*prices.pTape+d.mudPails*prices.pMud;
+ const consumables=material*prices.pConsumables/100;
+ const labor=d.boardArea*prices.pLabor;
+ const base=material+consumables+labor;
+ const markup=base*prices.pMarkup/100;
+ return {material,consumables,labor,base,markup,total:base+markup};
+}
+function addWall(){
+ if(!lastCalculation){alert('Primero calcula un muro.');return}
+ const name='Muro '+(budget.length+1);
+ budget.push({name,data:lastCalculation});
+ localStorage.setItem('drywallBudget',JSON.stringify(budget));
+ renderBudget();
+ alert('Muro agregado al presupuesto.');
+}
+function renderBudget(){
+ const list=document.getElementById('wallList');
+ if(!budget.length){list.innerHTML='<p class="muted">Todavía no has agregado muros.</p>';document.getElementById('budgetSummary').innerHTML='';return}
+ let totals={material:0,consumables:0,labor:0,base:0,markup:0,total:0};
+ list.innerHTML=budget.map((w,i)=>{
+ const c=getCosts(w.data);
+ Object.keys(totals).forEach(k=>totals[k]+=c[k]);
+ return `<div class="wall"><div class="row"><strong>${w.name}</strong><button class="action danger" onclick="removeWall(${i})">Quitar</button></div>
+ <p class="muted">${w.data.length} ft × ${w.data.height} ft · ${w.data.faces} cara(s) · ${w.data.sheets} planchas</p>
+ <strong>${money(c.total)}</strong></div>`;
+ }).join('');
+ document.getElementById('budgetSummary').innerHTML=`
+ <table>
+ <tr><td>Materiales</td><td>${money(totals.material)}</td></tr>
+ <tr><td>Consumibles</td><td>${money(totals.consumables)}</td></tr>
+ <tr><td>Mano de obra</td><td>${money(totals.labor)}</td></tr>
+ <tr><td>Subtotal</td><td>${money(totals.base)}</td></tr>
+ <tr><td>Ganancia (${prices.pMarkup}%)</td><td>${money(totals.markup)}</td></tr>
+ </table><p class="total">TOTAL: ${money(totals.total)}</p>`;
+}
+function removeWall(i){budget.splice(i,1);saveBudget();renderBudget()}
+function clearBudget(){if(confirm('¿Seguro que quieres borrar todos los muros?')){budget=[];saveBudget();renderBudget()}}
+function saveBudget(){localStorage.setItem('drywallBudget',JSON.stringify(budget))}
+function loadPrices(){
+ const saved=JSON.parse(localStorage.getItem('drywallPrices')||'null');
+ if(saved)prices={...defaults,...saved};
+ Object.keys(prices).forEach(k=>document.getElementById(k).value=prices[k]);
+}
+function savePrices(){
+ Object.keys(prices).forEach(k=>prices[k]=Math.max(0,Number(document.getElementById(k).value)||0));
+ localStorage.setItem('drywallPrices',JSON.stringify(prices));
+ renderBudget();alert('Precios guardados correctamente.');
+}
+function resetPrices(){
+ if(confirm('¿Restaurar los valores iniciales?')){prices={...defaults};localStorage.removeItem('drywallPrices');loadPrices();renderBudget()}
+}
+function shareBudget(){
+ if(!budget.length){alert('Agrega primero un muro.');return}
+ let lines=['PRESUPUESTO DRYWALL PRO USA',''];
+ let total=0;
+ budget.forEach(w=>{let c=getCosts(w.data);total+=c.total;lines.push(`${w.name}: ${w.data.length} x ${w.data.height} ft - ${money(c.total)}`)});
+ lines.push('',`TOTAL ESTIMADO: ${money(total)}`);
+ const text=lines.join('\n');
+ if(navigator.share)navigator.share({title:'Presupuesto Drywall',text});
+ else if(navigator.clipboard){navigator.clipboard.writeText(text).then(()=>alert('Presupuesto copiado.'))}
+ else alert(text);
+}
+loadPrices();
+renderBudget();
+</script>
+</body>
+</html>
