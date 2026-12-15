@@ -1,3 +1,4 @@
+HTML
 
 <!DOCTYPE html>
 <html lang="es">
@@ -15,7 +16,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-seri
 header{padding:22px 16px;background:#142238;border-bottom:1px solid var(--line)}
 h1{font-size:23px;margin:0}
 header p{color:var(--muted);font-size:13px;margin:6px 0 0}
-nav{display:flex;gap:6px;padding:10px;background:#101b2c;position:sticky;top:0}
+nav{display:flex;gap:6px;padding:10px;background:#101b2c;position:sticky;top:0;z-index:5}
 nav button{flex:1;padding:12px 4px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:white;font-weight:bold}
 nav button.active{background:var(--blue);color:#071827}
 main{max-width:750px;margin:auto;padding:13px}
@@ -76,19 +77,33 @@ input,select{width:100%;padding:12px;border-radius:8px;border:1px solid var(--li
 </div>
 <div class="field">
 <label>Caras</label>
-<select id="sides"><option value="1">Una cara</option><option value="2" selected>Dos caras</option></select>
+<select id="sides">
+<option value="1">Una cara</option>
+<option value="2" selected>Dos caras</option>
+</select>
 </div>
 <div class="field">
 <label>Separación de parales</label>
-<select id="spacing"><option value="16">16 pulgadas</option><option value="24">24 pulgadas</option></select>
+<select id="spacing">
+<option value="16">16 pulgadas</option>
+<option value="24">24 pulgadas</option>
+</select>
 </div>
 <div class="field">
 <label>Plancha</label>
-<select id="board"><option value="32">4 × 8</option><option value="40">4 × 10</option><option value="48">4 × 12</option></select>
+<select id="board">
+<option value="32">4 × 8</option>
+<option value="40">4 × 10</option>
+<option value="48">4 × 12</option>
+</select>
 </div>
 <div class="field">
 <label>Desperdicio</label>
-<select id="waste"><option value="5">5%</option><option value="10" selected>10%</option><option value="15">15%</option></select>
+<select id="waste">
+<option value="5">5%</option>
+<option value="10" selected>10%</option>
+<option value="15">15%</option>
+</select>
 </div>
 <div class="field">
 <label>Puertas y ventanas (ft²)</label>
@@ -145,6 +160,7 @@ input,select{width:100%;padding:12px;border-radius:8px;border:1px solid var(--li
 
 <script>
 const $=id=>document.getElementById(id);
+
 const labels={
 board:"Plancha drywall",
 stud:"Paral metálico",
@@ -155,7 +171,9 @@ tape:"Rollo de cinta",
 compound:"Cubeta de masilla",
 misc:"Consumibles por muro"
 };
+
 const defaults={board:15,stud:5,track:4,screws:8,metal:6,tape:5,compound:22,misc:25};
+
 let prices={...defaults,...JSON.parse(localStorage.getItem("dpu_prices")||"{}")};
 let walls=JSON.parse(localStorage.getItem("dpu_walls")||"[]");
 let current=null;
@@ -171,7 +189,11 @@ $("materialPrices").innerHTML=Object.entries(labels).map(([key,label])=>
 
 function calculate(){
 const L=val("length"),H=val("height");
-if(!L||!H){alert("Escribe un largo y una altura válidos.");return;}
+
+if(!L||!H){
+alert("Escribe un largo y una altura válidos.");
+return;
+}
 
 const sides=Number($("sides").value);
 const spacing=Number($("spacing").value);
@@ -181,12 +203,17 @@ const openings=val("openings");
 
 const gross=L*H*sides;
 const area=Math.max(0,gross-openings);
-const boards=Math.ceil((area/(4*board))*(1+waste));
+
+// CORRECCIÓN: board ya representa el área de la plancha.
+// 4x8 = 32 ft²; 4x10 = 40 ft²; 4x12 = 48 ft².
+const boards=Math.ceil((area/board)*(1+waste));
 
 // Parales aproximados para una pared recta.
-// No incluye refuerzos especiales de puertas y ventanas.
 const studs=Math.ceil((L*12)/spacing)+1;
+
+// Dos líneas de canal: superior e inferior.
 const tracks=Math.ceil(L/10)*2;
+
 const screws=Math.ceil(area/1000);
 const metal=Math.ceil(studs*4/100);
 const tape=Math.ceil(area/500);
@@ -216,6 +243,7 @@ materialCost,labor,total
 };
 
 $("result").hidden=false;
+
 $("metrics").innerHTML=`
 <div class="metric"><b>${boards}</b><span>Planchas</span></div>
 <div class="metric"><b>${studs}</b><span>Parales</span></div>
@@ -223,9 +251,13 @@ $("metrics").innerHTML=`
 <div class="metric"><b>${area.toFixed(1)}</b><span>ft²</span></div>`;
 
 const rows=[
-["Planchas",boards],["Parales",studs],["Canales",tracks],
-["Cajas tornillos drywall",screws],["Cajas tornillos metal",metal],
-["Rollos de cinta",tape],["Cubetas de masilla",compound]
+["Planchas",boards],
+["Parales",studs],
+["Canales",tracks],
+["Cajas tornillos drywall",screws],
+["Cajas tornillos metal",metal],
+["Rollos de cinta",tape],
+["Cubetas de masilla",compound]
 ];
 
 $("materials").innerHTML=rows.map(([a,b])=>
@@ -236,19 +268,24 @@ $("materials").innerHTML=rows.map(([a,b])=>
 <div class="line"><b>Total con margen</b><b>${money(total)}</b></div>`;
 }
 
-function saveWalls(){localStorage.setItem("dpu_walls",JSON.stringify(walls));}
+function saveWalls(){
+localStorage.setItem("dpu_walls",JSON.stringify(walls));
+}
+
 function renderBudget(){
 if(!walls.length){
 $("budgetList").innerHTML='<p class="small">No hay muros agregados.</p>';
 $("grandTotal").textContent=money(0);
 return;
 }
+
 $("budgetList").innerHTML=walls.map((w,i)=>`
 <div class="item">
 <div class="line"><b>${escapeText(w.name)}</b><b>${money(w.total)}</b></div>
 <p class="small">${w.L} × ${w.H} ft · ${w.area.toFixed(1)} ft² · ${w.boards} planchas · ${w.studs} parales</p>
 <button class="secondary no-print" onclick="removeWall(${i})">Quitar muro</button>
 </div>`).join("");
+
 $("grandTotal").textContent=money(walls.reduce((sum,w)=>sum+w.total,0));
 }
 
@@ -289,11 +326,15 @@ $("share").onclick=async()=>{
 const text="DRYWALL PRO USA\n"+
 walls.map(w=>w.name+": "+money(w.total)).join("\n")+
 "\nTOTAL: "+money(walls.reduce((s,w)=>s+w.total,0));
+
 if(navigator.share){
-try{await navigator.share({title:"Presupuesto Drywall",text});}catch(e){}
+try{await navigator.share({title:"Presupuesto Drywall",text});}
+catch(e){}
 }else{
-try{await navigator.clipboard.writeText(text);alert("Presupuesto copiado.");}
-catch(e){alert(text);}
+try{
+await navigator.clipboard.writeText(text);
+alert("Presupuesto copiado.");
+}catch(e){alert(text);}
 }
 };
 
@@ -301,10 +342,13 @@ $("savePrices").onclick=()=>{
 document.querySelectorAll("[data-price]").forEach(input=>{
 prices[input.dataset.price]=Math.max(0,Number(input.value)||0);
 });
+
 localStorage.setItem("dpu_prices",JSON.stringify(prices));
+
 ["install","finish","sanding","texture","markup"].forEach(id=>{
 localStorage.setItem("dpu_"+id,$(id).value);
 });
+
 $("saved").textContent="Precios guardados en este teléfono.";
 };
 
@@ -325,10 +369,10 @@ renderPrices();
 renderBudget();
 
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+window.addEventListener("load",()=>{
+navigator.serviceWorker.register("./sw.js").catch(()=>{});
+});
 }
 </script>
 </body>
 </html>
-
-HTML
