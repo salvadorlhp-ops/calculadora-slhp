@@ -1,0 +1,8 @@
+XML
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="90" fill="#101827"/>
+  <path d="M110 365V145h90l56 105 56-105h90v220h-75V260l-71 105-71-105v105z" fill="#38bdf8"/>
+  <path d="M145 400h222" stroke="#34d399" stroke-width="14" stroke-linecap="round"/>
+  <text x="256" y="455" font-size="34" font-family="Arial" font-weight="bold" text-anchor="middle" fill="white">DRYWALL PRO</text>
+</svg>
